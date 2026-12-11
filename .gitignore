@@ -1,0 +1,6 @@
+.gradle/
+.idea/
+build/
+*.md
+!README.md
+.kotlin/
