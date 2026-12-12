@@ -9,7 +9,7 @@
     "client": [
       {
         "adapter": "kotlin",
-        "value": "dev.wings.Wing"
+        "value": "dev.wings.client.Wing"
       }
     ]
   },
