@@ -14,12 +14,26 @@ repositories {
     mavenCentral()
 }
 
+val launcherRuntime = configurations.create("launcherRuntime")
+
 dependencies {
     minecraft("com.mojang:minecraft:${project.property("minecraft_version")}")
     implementation("net.fabricmc:fabric-loader:${project.property("loader_version")}")
     implementation("net.fabricmc:fabric-language-kotlin:1.14.4+kotlin.2.5.0")
-    // If you add Fabric API:
-    // implementation("net.fabricmc.fabric-api:fabric-api:${project.property("fabric_version")}")
+    add(launcherRuntime.name, kotlin("stdlib"))
+    implementation("net.fabricmc.fabric-api:fabric-api:${project.property("fabric_version")}")
+}
+
+tasks.jar {
+    manifest {
+        attributes["Main-Class"] = "dev.wings.launcher.Launcher"
+    }
+    from({
+        launcherRuntime.map { file ->
+            if (file.isDirectory) file else zipTree(file)
+        }
+    })
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 
 tasks.processResources {

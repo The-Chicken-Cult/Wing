@@ -1,6 +1,11 @@
+# please sort this alphabetically
+
+!README.md
+*.md
 .gradle/
 .idea/
-build/
-*.md
-!README.md
 .kotlin/
+build/
+backlogs/
+logs/
+run/
