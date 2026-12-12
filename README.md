@@ -7,5 +7,10 @@ A utility client for anarchy servers
 
 To build the client, run
 ```
-./gradlew build
+./gradlew build       # output is in build/libs
+```
+
+To launch Minecraft with the mod, run
+```
+./gradlew runClient
 ```
