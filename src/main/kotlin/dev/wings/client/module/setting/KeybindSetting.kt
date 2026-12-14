@@ -1,0 +1,27 @@
+package dev.wings.client.module.setting
+
+import com.mojang.blaze3d.platform.InputConstants
+
+ // A single keyboard binding. Values are Minecraft input key codes, matching
+ // net.minecraft.client.input.KeyEvent.key
+
+class KeybindSetting(
+    name: String,
+    defaultValue: Int = InputConstants.UNKNOWN.value,
+    description: String = ""
+) : Setting<Int>(name, defaultValue, description) {
+    val isBound: Boolean
+        get() = value != InputConstants.UNKNOWN.value
+
+    fun displayName(): String {
+        if (!isBound) {
+            return "None"
+        }
+
+        return InputConstants.Type.KEYBOARD.getOrCreate(value).displayName.string
+    }
+
+    fun clear() {
+        set(InputConstants.UNKNOWN.value)
+    }
+}

@@ -1,0 +1,21 @@
+package dev.wings.client.gui
+
+import com.mojang.blaze3d.platform.InputConstants
+import dev.wings.client.module.setting.BooleanSetting
+import dev.wings.client.module.setting.KeybindSetting
+
+// ClickGUI settings
+
+object ClickGuiSettings {
+    val openKey = KeybindSetting(
+        name = "Open GUI",
+        defaultValue = InputConstants.KEY_RSHIFT,
+        description = "Keybind used to open the ClickGUI."
+    )
+
+    val tooltips = BooleanSetting(
+        name = "Tooltips",
+        defaultValue = true,
+        description = "Show descriptions when hovering modules and settings."
+    )
+}

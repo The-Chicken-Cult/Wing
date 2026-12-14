@@ -1,0 +1,130 @@
+package dev.wings.client.module.modules.render
+
+import dev.wings.client.module.Module
+import dev.wings.client.module.ModuleTags
+import dev.wings.client.module.setting.BooleanSetting
+import dev.wings.client.module.setting.NumberSetting
+import kotlin.math.abs
+import kotlin.math.exp
+
+object Zoom : Module(
+    name = "Zoom",
+    description = "Zooms when enabled.",
+    category = ModuleTags.RENDER
+) {
+    val zoomFactor = setting(
+        NumberSetting(
+            name = "Zoom factor",
+            defaultValue = 1.5,
+            minimum = 1.1,
+            maximum = 100.0,
+            step = 0.1,
+            suffix = "x",
+            description = "The zoom intensity used when Zoom is enabled.",
+            logarithmic = true
+        )
+    )
+
+    val scrollAdjust = setting(
+        BooleanSetting(
+            "Scroll Adjust",
+            true,
+            "Change the zoom intensity with the mouse wheel while zoomed."
+        )
+    )
+
+    val scrollStep = setting(
+        NumberSetting(
+            name = "Scroll Step",
+            defaultValue = 0.5,
+            minimum = 0.1,
+            maximum = 2.0,
+            step = 0.1,
+            description = "How much each scroll changes the zoom intensity."
+        )
+    )
+
+    val smooth = setting(
+        BooleanSetting(
+            "Smooth",
+            true,
+            "Ease the zoom in and out instead of snapping."
+        )
+    )
+
+    val smoothSpeed = setting(
+        NumberSetting(
+            name = "Smooth Speed",
+            defaultValue = 30.0,
+            minimum = 5.0,
+            maximum = 60.0,
+            step = 1.0,
+            description = "Smoothing speed, higher = faster"
+        )
+    )
+
+    private var lastFrameNanos = 0L
+    private var smoothedFactor = 1.0f
+    private var scrolledFactor = zoomFactor.value.toFloat()
+
+    init {
+        zoomFactor.onChange {
+            scrolledFactor = zoomFactor.value.toFloat()
+        }
+    }
+
+    override fun onEnable() {
+        lastFrameNanos = 0L
+        scrolledFactor = zoomFactor.value.toFloat()
+    }
+
+    override fun onDisable() {
+        lastFrameNanos = 0L
+        // When you scroll to zoom and disabled the module, 
+        // reset to the manually configured factor
+        scrolledFactor = zoomFactor.value.toFloat()
+    }
+
+    
+     // Returns the smoothed multiplier applied to the camera FOV. When the module
+     // is off the factor eases back to 1, so disabling zoom is animated too.
+    fun currentZoomFactor(): Float {
+        val target = if (enabled) scrolledFactor else 1.0f
+        if (!smooth.value) {
+            smoothedFactor = target
+            return target
+        }
+
+        val now = System.nanoTime()
+        if (lastFrameNanos == 0L) {
+            lastFrameNanos = now
+        }
+        val elapsed = ((now - lastFrameNanos) / 1_000_000_000.0)
+            .coerceIn(0.0, 0.1)
+        lastFrameNanos = now
+
+        val alpha = (1.0 - exp(-smoothSpeed.value * elapsed)).toFloat()
+        smoothedFactor += (target - smoothedFactor) * alpha
+        if (abs(target - smoothedFactor) < 0.001f) {
+            smoothedFactor = target
+        }
+        return smoothedFactor
+    }
+
+    // Sensitivity is relative to the zoom factor.
+    // Zoom in lower sensitivity, zoom out for higher
+    fun sensitivityMultiplier(): Double {
+        val factor = currentZoomFactor()
+        return if (factor > 1.0f) 1.0 / factor.toDouble() else 1.0
+    }
+
+    fun handleScroll(vertical: Double): Boolean {
+        if (!enabled || !scrollAdjust.value || vertical == 0.0) {
+            return false
+        }
+
+        scrolledFactor = (scrolledFactor + (vertical * scrollStep.value).toFloat())
+            .coerceIn(zoomFactor.minimum.toFloat(), zoomFactor.maximum.toFloat())
+        return true
+    }
+}
