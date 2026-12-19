@@ -21,9 +21,7 @@ jobs:
       contents: read
 
     steps:
-    - uses: actions/checkout@v4
-      with:
-        ref: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/merge', github.event.pull_request.number) || github.ref }}
+    - uses: actions/checkout@v7
     - name: Set up JDK 25
       uses: actions/setup-java@v4
       with:
@@ -56,9 +54,7 @@ jobs:
       contents: write
 
     steps:
-    - uses: actions/checkout@v4
-      with:
-        ref: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/merge', github.event.pull_request.number) || github.ref }}
+    - uses: actions/checkout@v7
     - name: Set up JDK 25
       uses: actions/setup-java@v4
       with:
